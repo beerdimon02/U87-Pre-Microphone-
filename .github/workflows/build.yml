@@ -1,0 +1,20 @@
+name: Build VST3
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, name: Windows, extra: "" }
+          - { os: macos-15, name: macOS, extra: '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "${{ matrix.extra }}"
+        shell: bash
+      - run: cmake --build build --config Release --parallel 3
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Cream87-${{ matrix.name }}
+          path: build/Cream87_artefacts/Release/VST3/
